@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bizim Bütçe" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Bizim Bütçe</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #dbeafe, #fae8ff, #fef3c7);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .phone {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: #f8fafc;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(15, 23, 42, .2);
+    }
+    .hero {
+      background: linear-gradient(135deg, #7c3aed, #d946ef, #fb923c);
+      color: white;
+      padding: 34px 22px 34px;
+      border-bottom-left-radius: 34px;
+      border-bottom-right-radius: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero:before {
+      content: "";
+      width: 190px;
+      height: 190px;
+      background: rgba(255,255,255,.18);
+      border-radius: 999px;
+      position: absolute;
+      right: -80px;
+      top: -70px;
+      filter: blur(8px);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    .hello { opacity: .85; font-size: 14px; margin: 0; }
+    h1 { margin: 2px 0 0; font-size: 28px; }
+    .bell {
+      width: 46px;
+      height: 46px;
+      border-radius: 18px;
+      border: 0;
+      color: white;
+      background: rgba(255,255,255,.20);
+      font-size: 21px;
+    }
+    .balance-card {
+      margin-top: 24px;
+      padding: 22px;
+      border-radius: 30px;
+      background: rgba(255,255,255,.20);
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 16px 32px rgba(0,0,0,.16);
+    }
+    .balance-card p { margin: 0; opacity: .85; font-size: 14px; }
+    .balance-card h2 { margin: 7px 0 14px; font-size: 40px; letter-spacing: -1px; }
+    .progress-bg { height: 12px; border-radius: 99px; background: rgba(255,255,255,.25); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; background: white; width: 0%; transition: width .3s; }
+    main { padding: 16px 16px 105px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat {
+      border-radius: 26px;
+      padding: 16px;
+      color: white;
+      box-shadow: 0 10px 20px rgba(15,23,42,.12);
+    }
+    .stat small { opacity: .86; }
+    .stat strong { display: block; font-size: 24px; margin-top: 6px; }
+    .green { background: linear-gradient(135deg, #34d399, #16a34a); }
+    .red { background: linear-gradient(135deg, #fb7185, #dc2626); }
+    .card {
+      background: rgba(255,255,255,.94);
+      border-radius: 28px;
+      padding: 17px;
+      margin-top: 14px;
+      box-shadow: 0 14px 28px rgba(148,163,184,.28);
+    }
+    .card h3 { margin: 0 0 5px; font-size: 20px; }
+    .muted { color: #64748b; font-size: 14px; margin: 0; }
+    .warning {
+      background: #fff7ed;
+      color: #9a3412;
+      border-radius: 20px;
+      padding: 13px;
+      margin-top: 13px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 20px;
+      background: #f8fafc;
+      margin-top: 9px;
+    }
+    .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 17px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 22px;
+      box-shadow: 0 8px 18px rgba(15,23,42,.12);
+    }
+    .row-main { flex: 1; }
+    .row-main b { display: block; }
+    .row-main span { font-size: 12px; color: #64748b; }
+    .amount { font-weight: 900; }
+    .delete {
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 18px;
+      margin-left: 5px;
+    }
+    .add-btn, .save-btn {
+      border: 0;
+      border-radius: 24px;
+      padding: 14px 18px;
+      background: linear-gradient(90deg, #7c3aed, #d946ef);
+      color: white;
+      font-size: 16px;
+      font-weight: 900;
+      width: 100%;
+      box-shadow: 0 12px 24px rgba(124,58,237,.25);
+    }
+    label {
+      display: block;
+      font-weight: 800;
+      margin: 15px 0 7px;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 16px;
+      border-radius: 20px;
+      border: 0;
+      background: #f1f5f9;
+      font-size: 16px;
+      outline: none;
+    }
+    .chips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 9px;
+    }
+    .chip {
+      border: 0;
+      border-radius: 18px;
+      padding: 13px;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 800;
+    }
+    .chip.active {
+      background: #7c3aed;
+      color: white;
+    }
+    .bar-line { margin-top: 17px; }
+    .bar-head { display:flex; justify-content:space-between; font-size:14px; margin-bottom:6px; }
+    .bar-bg { height: 14px; background: #f1f5f9; border-radius:999px; overflow:hidden; }
+    .bar { height:100%; border-radius:999px; background: linear-gradient(90deg, #6366f1, #ec4899); }
+    .goal {
+      background: linear-gradient(135deg, #fff, #f8fafc);
+      border-radius: 24px;
+      padding: 15px;
+      margin-top: 12px;
+    }
+    .goal-head { display:flex; justify-content:space-between; gap:10px; }
+    .badge { background:#ede9fe; color:#6d28d9; border-radius:999px; padding:6px 10px; font-weight:900; font-size:13px; }
+    .tabs {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 402px;
+      background: rgba(2,6,23,.96);
+      border-radius: 30px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 20;
+      box-shadow: 0 20px 35px rgba(15,23,42,.35);
+    }
+    .tab {
+      border: 0;
+      border-radius: 24px;
+      padding: 10px 4px;
+      color: rgba(255,255,255,.7);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .tab span { display:block; font-size:20px; margin-bottom:3px; }
+    .tab.active {
+      background: white;
+      color: #020617;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <section class="hero">
+      <div class="topbar">
+        <div>
+          <p class="hello">Merhaba 👋</p>
+          <h1>Bizim Bütçe</h1>
+        </div>
+        <button class="bell">🔔</button>
+      </div>
+      <div class="balance-card">
+        <p>Bu ay kalan</p>
+        <h2 id="remaining">₺0</h2>
+        <div class="progress-bg"><div id="savingBar" class="progress-fill"></div></div>
+        <p id="savingText" style="margin-top:9px">Tasarruf oranı: %0</p>
+      </div>
+    </section>
+
+    <main>
+      <section id="homePage">
+        <div class="grid">
+          <div class="stat green"><small>Gelir</small><strong id="incomeText">₺90.000</strong><small>Aylık toplam</small></div>
+          <div class="stat red"><small>Gider</small><strong id="expenseText">₺0</strong><small>Şu ana kadar</small></div>
+        </div>
+
+        <div class="card">
+          <h3>⚠️ Tasarruf uyarısı</h3>
+          <p class="muted">Keyfi harcamaları kontrol et</p>
+          <div class="warning">Kafe, dışarıda yemek ve küçük harcamaları haftalık limite bağlarsan ay sonunda daha fazla para kalır.</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <h3>Son harcamalar</h3>
+            <button class="add-btn" style="width:auto;padding:10px 14px;font-size:13px" onclick="openTab('add')">Ekle</button>
+          </div>
+          <div id="expenseList"></div>
+        </div>
+      </section>
+
+      <section id="addPage" class="hidden">
+        <div class="card">
+          <h3>➕ Harcama ekle</h3>
+          <p class="muted">Gideri hızlıca kaydet.</p>
+          <label>Harcama adı</label>
+          <input id="titleInput" placeholder="Örn: Market, kahve, yakıt" />
+          <label>Tutar</label>
+          <input id="amountInput" type="number" placeholder="₺" />
+          <label>Kategori</label>
+          <div id="categoryChips" class="chips"></div>
+          <div style="height:18px"></div>
+          <button class="save-btn" onclick="addExpense()">Harcamayı Kaydet</button>
+        </div>
+      </section>
+
+      <section id="analysisPage" class="hidden">
+        <div class="card">
+          <h3>📊 Harcama analizi</h3>
+          <p class="muted">Kategori bazlı dağılım</p>
+          <div id="analysisBars"></div>
+        </div>
+        <div class="card">
+          <h3>💡 Akıllı yorum</h3>
+          <p class="muted" style="line-height:1.6">Bu ay en kolay kontrol edilebilir alanlar genelde kafe, dışarıda yemek ve plansız market alışverişidir.</p>
+        </div>
+      </section>
+
+      <section id="goalsPage" class="hidden">
+        <div class="card">
+          <h3>🎯 Birikim hedefleri</h3>
+          <div id="goalsList"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabs">
+      <button id="tab-home" class="tab active" onclick="openTab('home')"><span>🏠</span>Ana</button>
+      <button id="tab-add" class="tab" onclick="openTab('add')"><span>➕</span>Ekle</button>
+      <button id="tab-analysis" class="tab" onclick="openTab('analysis')"><span>📊</span>Analiz</button>
+      <button id="tab-goals" class="tab" onclick="openTab('goals')"><span>🎯</span>Hedef</button>
+    </nav>
+  </div>
+
+  <script>
+    const INCOME = 90000;
+    const categories = ["Market", "Fatura", "Ulaşım", "Keyfi", "Sağlık", "Yemek", "Diğer"];
+    let selectedCategory = "Market";
+
+    const defaultExpenses = [
+      { id: 1, title: "Market", category: "Market", amount: 2350, emoji: "🛒", color: "linear-gradient(135deg,#34d399,#14b8a6)", date: "Bugün" },
+      { id: 2, title: "Yakıt", category: "Ulaşım", amount: 1800, emoji: "🚗", color: "linear-gradient(135deg,#38bdf8,#2563eb)", date: "Dün" },
+      { id: 3, title: "Kafe", category: "Keyfi", amount: 320, emoji: "☕", color: "linear-gradient(135deg,#fbbf24,#f97316)", date: "Dün" },
+      { id: 4, title: "Elektrik", category: "Fatura", amount: 980, emoji: "⚡", color: "linear-gradient(135deg,#fde047,#fb923c)", date: "3 gün önce" },
+      { id: 5, title: "Eczane", category: "Sağlık", amount: 650, emoji: "🩺", color: "linear-gradient(135deg,#fb7185,#db2777)", date: "4 gün önce" }
+    ];
+
+    const goals = [
+      { name: "Acil Durum Fonu", saved: 35000, target: 150000, emoji: "🛡️" },
+      { name: "Tatil Bütçesi", saved: 15000, target: 60000, emoji: "🏖️" },
+      { name: "Ev Birikimi", saved: 22000, target: 100000, emoji: "🏠" }
+    ];
+
+    let expenses = JSON.parse(localStorage.getItem("expenses") || "null") || defaultExpenses;
+
+    function money(n) {
+      return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
+    }
+
+    function save() {
+      localStorage.setItem("expenses", JSON.stringify(expenses));
+    }
+
+    function totalExpense() {
+      return expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+    }
+
+    function render() {
+      const total = totalExpense();
+      const remaining = INCOME - total;
+      const savingRate = Math.max(0, Math.round((remaining / INCOME) * 100));
+
+      document.getElementById("remaining").textContent = money(remaining);
+      document.getElementById("incomeText").textContent = money(INCOME);
+      document.getElementById("expenseText").textContent = money(total);
+      document.getElementById("savingText").textContent = "Tasarruf oranı: %" + savingRate;
+      document.getElementById("savingBar").style.width = Math.min(100, savingRate) + "%";
+
+      document.getElementById("expenseList").innerHTML = expenses.slice(0, 8).map(item => `
+        <div class="row">
+          <div class="icon" style="background:${item.color || 'linear-gradient(135deg,#a855f7,#ec4899)'}">${item.emoji || "💸"}</div>
+          <div class="row-main"><b>${item.title}</b><span>${item.category} · ${item.date}</span></div>
+          <div style="text-align:right"><div class="amount">${money(item.amount)}</div><button class="delete" onclick="deleteExpense(${item.id})">🗑️</button></div>
+        </div>
+      `).join("");
+
+      renderAnalysis();
+      renderGoals();
+    }
+
+    function renderChips() {
+      document.getElementById("categoryChips").innerHTML = categories.map(cat => `
+        <button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="selectCategory('${cat}')">${cat}</button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderChips();
+    }
+
+    function categoryEmoji(cat) {
+      return { Market:"🛒", Fatura:"⚡", Ulaşım:"🚗", Keyfi:"☕", Sağlık:"🩺", Yemek:"🍽️", Diğer:"💸" }[cat] || "💸";
+    }
+
+    function addExpense() {
+      const title = document.getElementById("titleInput").value.trim();
+      const amount = Number(document.getElementById("amountInput").value);
+      if (!title || !amount) return alert("Harcama adı ve tutar gir.");
+      expenses.unshift({
+        id: Date.now(),
+        title,
+        amount,
+        category: selectedCategory,
+        emoji: categoryEmoji(selectedCategory),
+        color: "linear-gradient(135deg,#a855f7,#ec4899)",
+        date: "Şimdi"
+      });
+      save();
+      document.getElementById("titleInput").value = "";
+      document.getElementById("amountInput").value = "";
+      render();
+      openTab("home");
+    }
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(e => e.id !== id);
+      save();
+      render();
+    }
+
+    function renderAnalysis() {
+      const total = totalExpense() || 1;
+      const html = categories.map(cat => {
+        const val = expenses.filter(e => e.category === cat).reduce((s,e) => s + e.amount, 0);
+        if (!val) return "";
+        const pct = Math.max(8, Math.round((val / total) * 100));
+        return `
+          <div class="bar-line">
+            <div class="bar-head"><b>${cat}</b><span>${money(val)}</span></div>
+            <div class="bar-bg"><div class="bar" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("analysisBars").innerHTML = html || "<p class='muted'>Henüz harcama yok.</p>";
+    }
+
+    function renderGoals() {
+      document.getElementById("goalsList").innerHTML = goals.map(g => {
+        const pct = Math.round((g.saved / g.target) * 100);
+        return `
+          <div class="goal">
+            <div class="goal-head">
+              <div><b>${g.emoji} ${g.name}</b><br><span class="muted">${money(g.saved)} / ${money(g.target)}</span></div>
+              <div class="badge">%${pct}</div>
+            </div>
+            <div class="bar-bg" style="margin-top:12px"><div class="bar" style="width:${pct}%;background:linear-gradient(90deg,#34d399,#14b8a6)"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openTab(tab) {
+      ["home", "add", "analysis", "goals"].forEach(t => {
+        document.getElementById(t + "Page").classList.toggle("hidden", t !== tab);
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderChips();
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js");
+      });
+    }
+  </script>
+</body>
+</html>
